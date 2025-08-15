@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Are You Secretly a Cat?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg1: #0f172a;
+      --bg2: #1e293b;
+      --glow1: rgba(167,139,250,0.18);
+      --glow2: rgba(56,189,248,0.16);
+      --card: rgba(15,23,42,0.44);
+      --border: rgba(255,255,255,0.06);
+      --bg-color-light: #f0f2f5;
+      --card-bg-light: #ffffff;
+      --text-color-light: #222;
+      --text-color-dark: #f0f0f0;
+      --accent-color: #ff4081;
+      --button-hover: #e73370;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+        height: 100%;
+        margin: 0;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--bg-color-light);
+      color: var(--text-color-light);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    body.dark-mode {
+      color: var(--text-color-dark);
+      background-color: var(--bg1);
+      background-image: radial-gradient(1200px 800px at 10% -10%, var(--glow1), transparent 50%), radial-gradient(1000px 700px at 110% 110%, var(--glow2), transparent 50%), linear-gradient(135deg, var(--bg1), var(--bg2)),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><circle cx='20' cy='20' r='5' fill='rgba(255,255,255,0.06)'/><circle cx='44' cy='20' r='5' fill='rgba(255,255,255,0.06)'/><circle cx='32' cy='14' r='5' fill='rgba(255,255,255,0.06)'/><circle cx='32' cy='38' r='12' fill='rgba(255,255,255,0.06)'/></svg>");
+      background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+      background-size: auto, auto, auto, 64px 64px;
+      background-position: center, center, center, 0 0;
+      background-attachment: fixed, fixed, fixed, fixed;
+    }
+
+    .container {
+      background-color: var(--card-bg-light);
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      max-width: 500px;
+      width: 90%;
+      text-align: center;
+      transition: all 0.3s ease;
+      z-index: 1;
+    }
+
+    body.dark-mode .container {
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+    }
+
+    h1 {
+      font-size: 2em;
+      margin-bottom: 30px;
+      font-weight: 600;
+    }
+
+    .question {
+      margin: 20px 0;
+      font-size: 1.1em;
+      font-weight: 500;
+    }
+
+    input[type="radio"] {
+      margin: 0 10px;
+      transform: scale(1.2);
+      cursor: pointer;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 14px 30px;
+      font-size: 1em;
+      font-weight: 600;
+      background: var(--accent-color);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: var(--button-hover);
+    }
+
+    #result {
+      margin-top: 30px;
+      font-size: 1.3em;
+      font-weight: bold;
+      color: #ffd700;
+    }
+
+    .badge {
+      margin-top: 20px;
+      padding: 20px;
+      border: 3px solid #ddd;
+      border-radius: 12px;
+      font-size: 1.1em;
+      font-weight: 600;
+      display: none;
+    }
+
+    .badge.gold {
+      border-color: gold;
+      background: rgba(255, 215, 0, 0.1);
+      color: gold;
+    }
+
+    .badge.silver {
+      border-color: silver;
+      background: rgba(192, 192, 192, 0.1);
+      color: silver;
+    }
+
+    .badge.bronze {
+      border-color: peru;
+      background: rgba(205, 133, 63, 0.1);
+      color: peru;
+    }
+
+    .share-buttons {
+      margin-top: 20px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .share-buttons button {
+      background: #007bff;
+    }
+
+    .share-buttons button:hover {
+      background: #005dc1;
+    }
+
+    .toggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-color-light);
+      z-index: 2;
+    }
+
+    body.dark-mode .toggle {
+      color: var(--text-color-dark);
+    }
+
+    .footer {
+      margin-top: 40px;
+      font-size: 0.8em;
+      color: #ccc;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 25px;
+      }
+
+      h1 {
+        font-size: 1.5em;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+
+    .cat-container {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+    }
+
+    .cat {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      animation: bounce 2s infinite;
+    }
+
+    .cat-body {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 90%;
+      background-color: #333;
+      border-radius: 50% 50% 30% 30%;
+    }
+
+    .cat-head {
+      position: absolute;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 75%;
+      height: 75%;
+      background-color: #333;
+      border-radius: 50%;
+    }
+
+    .cat-ear {
+      position: absolute;
+      top: -15%;
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-bottom: 20px solid #333;
+    }
+
+    .ear-left {
+      left: 0;
+      transform: rotate(-20deg);
+    }
+
+    .ear-right {
+      right: 0;
+      transform: rotate(20deg);
+    }
+
+    .cat-tail {
+      position: absolute;
+      bottom: 5%;
+      left: -25%;
+      width: 90%;
+      height: 20%;
+      background-color: #333;
+      border-radius: 20px;
+      transform-origin: right center;
+      animation: tail-wag 1.5s infinite;
+    }
+
+    @keyframes tail-wag {
+      0%, 100% { transform: rotate(10deg); }
+      50% { transform: rotate(-20deg); }
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .progress-bar {
+      width: 100%;
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      margin-bottom: 20px;
+      height: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .progress {
+      width: 0%;
+      height: 100%;
+      background-color: var(--accent-color);
+      border-radius: 10px;
+      transition: width 0.5s ease-in-out;
+    }
+
+    .question-container {
+      display: none;
+      animation: fadeIn 0.5s;
+    }
+
+    .question-container.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .error-message {
+      color: #ff4081;
+      font-size: 0.9em;
+      margin-top: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toggle">
+    <label for="darkModeToggle" id="theme-label">🌙 Dark Mode</label>
+    <input type="checkbox" id="darkModeToggle" checked />
+  </div>
+
+  <div class="cat-container">
+    <div class="cat">
+      <div class="cat-body"></div>
+      <div class="cat-head">
+        <div class="cat-ear ear-left"></div>
+        <div class="cat-ear ear-right"></div>
+      </div>
+      <div class="cat-tail"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h1>Are You Secretly a Cat?</h1>
+    <div class="progress-bar">
+      <div class="progress"></div>
+    </div>
+    <form id="quizForm">
+      <div class="question-container active" data-question="1">
+        <div class="question">
+          1. Are you tired all the time? <br>
+          <label><input type="radio" name="q1" value="yes" required> Yes</label>
+          <label><input type="radio" name="q1" value="no"> No</label>
+        </div>
+        <div class="error-message">Please select an answer!</div>
+        <button type="button" class="next-btn">Next</button>
+      </div>
+
+      <div class="question-container" data-question="2">
+        <div class="question">
+          2. Are you easily distracted? <br>
+          <label><input type="radio" name="q2" value="yes" required> Yes</label>
+          <label><input type="radio" name="q2" value="no"> No</label>
+        </div>
+        <div class="error-message">Please select an answer!</div>
+        <button type="button" class="next-btn">Next</button>
+      </div>
+
+      <div class="question-container" data-question="3">
+        <div class="question">
+          3. Do you like to stay home? <br>
+          <label><input type="radio" name="q3" value="yes" required> Yes</label>
+          <label><input type="radio" name="q3" value="no"> No</label>
+        </div>
+        <div class="error-message">Please select an answer!</div>
+        <button type="button" class="next-btn">Next</button>
+      </div>
+
+      <div class="question-container" data-question="4">
+        <div class="question">
+          4. Do people annoy you? <br>
+          <label><input type="radio" name="q4" value="yes" required> Yes</label>
+          <label><input type="radio" name="q4" value="no"> No</label>
+        </div>
+        <div class="error-message">Please select an answer!</div>
+        <button type="button" class="next-btn">Next</button>
+      </div>
+
+      <div class="question-container" data-question="5">
+        <div class="question">
+          5. Are you always hungry? <br>
+          <label><input type="radio" name="q5" value="yes" required> Yes</label>
+          <label><input type="radio" name="q5" value="no"> No</label>
+        </div>
+        <div class="error-message">Please select an answer!</div>
+        <button type="submit">Reveal the Truth</button>
+      </div>
+    </form>
+
+    <div id="result"></div>
+    <div id="badge" class="badge"></div>
+
+    <div class="share-buttons" id="shareButtons">
+      <button id="copyButton" onclick="copyResult()">📋 Copy Result</button>
+      <button onclick="shareOnTwitter()">🐦 Share on Twitter/X</button>
+    </div>
+
+    <div class="footer">© 2025 Cat Quiz Inc.</div>
+  </div>
+  <div>
+    <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 260'>\ <defs>\ <linearGradient id='g' x1='0' x2='1' y1='0' y2='1'>\ <stop offset='0%' stop-color='rgb(167,139,250)' stop-opacity='0.28'/>\ <stop offset='100%' stop-color='rgb(56,189,248)' stop-opacity='0.28'/>\ </linearGradient>\ </defs>\ <g fill='url(#g)' stroke='rgba(255,255,255,0.28)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>\ <path d='M 208 174 C 242 164, 244 118, 208 106' fill='none' stroke-width='14'/>\ <ellipse cx='148' cy='160' rx='90' ry='70'/>\ <ellipse cx='112' cy='214' rx='18' ry='10'/>\ <ellipse cx='150' cy='214' rx='18' ry='10'/>\ <circle cx='86' cy='96' r='34'/>\ <polygon points='64,84 74,48 86,82'/>\ <polygon points='96,82 108,48 118,84'/>\ <rect x='64' y='118' width='44' height='10' rx='5' ry='5' fill='rgba(236,72,153,0.45)' stroke='rgba(236,72,153,0.55)'/>\ <circle cx='86' cy='132' r='4' fill='rgba(236,72,153,0.8)' stroke='none'/>\ <ellipse cx='76' cy='98' rx='4.5' ry='6' fill='rgba(255,255,255,0.85)'/>\ <ellipse cx='96' cy='98' rx='4.5' ry='6' fill='rgba(255,255,255,0.85)'/>\ <circle cx='76' cy='100' r='1.6' fill='rgba(17,24,39,0.9)'/>\ <circle cx='96' cy='100' r='1.6' fill='rgba(17,24,39,0.9)'/>\ <polygon points='86,108 80,112 92,112' fill='rgba(255,255,255,0.9)'/>\ <path d='M 66 108 L 48 106 M 66 112 L 48 114'/>\ <path d='M 106 108 L 124 106 M 106 112 L 124 114'/>\ <g transform='translate(182,210)'>\ <ellipse cx='0' cy='0' rx='16' ry='10' fill='rgba(56,189,248,0.25)'/>\ <polygon points='16,0 28,-8 28,8' fill='rgba(56,189,248,0.25)'/>\ <circle cx='-6' cy='-2' r='1.8' fill='rgba(30,41,59,0.9)'/>\ </g>\ </g>\ </svg>
+  </div>
+  <script>
+    const quizForm = document.getElementById('quizForm');
+    const resultDiv = document.getElementById('result');
+    const badgeDiv = document.getElementById('badge');
+    const shareButtons = document.getElementById('shareButtons');
+    const progress = document.querySelector('.progress');
+    const questions = document.querySelectorAll('.question-container');
+    const totalQuestions = questions.length;
+    let currentQuestion = 1;
+    let score = 0;
+
+    function showQuestion(questionNumber) {
+      questions.forEach(q => q.classList.remove('active'));
+      const nextQuestion = document.querySelector(`.question-container[data-question="${questionNumber}"]`);
+      if (nextQuestion) {
+        nextQuestion.classList.add('active');
+        updateProgress();
+      }
+    }
+
+    function updateProgress() {
+      const progressPercentage = ((currentQuestion - 1) / totalQuestions) * 100;
+      progress.style.width = `${progressPercentage}%`;
+    }
+
+    quizForm.addEventListener('click', function(e) {
+      if (e.target.classList.contains('next-btn')) {
+        const questionDiv = e.target.closest('.question-container');
+        const errorMessage = questionDiv.querySelector('.error-message');
+        const questionNumber = parseInt(questionDiv.dataset.question);
+        const radio = questionDiv.querySelector('input[type="radio"]:checked');
+
+        if (!radio) {
+          errorMessage.style.display = 'block';
+          setTimeout(() => {
+            errorMessage.style.display = 'none';
+          }, 2000);
+          return;
+        }
+
+        if (radio.value === 'yes') {
+          score++;
+        }
+
+        currentQuestion++;
+        if (currentQuestion <= totalQuestions) {
+          showQuestion(currentQuestion);
+        }
+      }
+    });
+
+    quizForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const lastQuestionDiv = document.querySelector(`.question-container[data-question="${totalQuestions}"]`);
+      const errorMessage = lastQuestionDiv.querySelector('.error-message');
+      const radio = lastQuestionDiv.querySelector('input[type="radio"]:checked');
+
+      if (!radio) {
+        errorMessage.style.display = 'block';
+        setTimeout(() => {
+            errorMessage.style.display = 'none';
+        }, 2000);
+        return;
+      }
+      if (radio.value === 'yes') {
+        score++;
+      }
+
+      progress.style.width = `100%`;
+
+      let resultText = "";
+      let badgeClass = "";
+      let badgeLabel = "";
+
+      if (score >= 4) {
+        resultText = "You're definitely a cat 🐱!";
+        badgeClass = "gold";
+        badgeLabel = "Gold Cat Badge 🥇";
+      } else if (score >= 2) {
+        resultText = "You have cat-like tendencies 😺";
+        badgeClass = "silver";
+        badgeLabel = "Silver Cat Badge 🥈";
+      } else {
+        resultText = "Nope, you're probably human 🧍";
+        badgeClass = "bronze";
+        badgeLabel = "Bronze Human Badge 🥉";
+      }
+
+      resultDiv.textContent = resultText;
+      resultDiv.setAttribute("data-result", resultText);
+      badgeDiv.className = "badge " + badgeClass;
+      badgeDiv.textContent = badgeLabel;
+      badgeDiv.style.display = "block";
+      shareButtons.style.display = "flex";
+
+      quizForm.style.display = 'none';
+    });
+
+    function copyResult() {
+      const text = resultDiv.getAttribute("data-result");
+      const copyButton = document.getElementById('copyButton');
+      navigator.clipboard.writeText(`My result: ${text} — from the "Are You Secretly a Cat?" quiz 🐾`).then(() => {
+        const originalText = copyButton.innerHTML;
+        copyButton.innerHTML = "Copied! ✅";
+        setTimeout(() => {
+          copyButton.innerHTML = originalText;
+        }, 2000);
+      });
+    }
+
+    function shareOnTwitter() {
+      const text = resultDiv.getAttribute("data-result");
+      const tweet = encodeURIComponent(`I took the "Are You Secretly a Cat?" quiz and got: "${text}" 🐾 #CatQuiz`);
+      const url = `https://twitter.com/intent/tweet?text=${tweet}`;
+      window.open(url, '_blank');
+    }
+
+    // Dark mode toggle
+    const toggle = document.getElementById('darkModeToggle');
+    const themeLabel = document.getElementById('theme-label');
+
+    function setTheme(isDarkMode) {
+      document.body.classList.toggle('dark-mode', isDarkMode);
+      if (isDarkMode) {
+        themeLabel.innerHTML = "☀️ Light Mode";
+      } else {
+        themeLabel.innerHTML = "🌙 Dark Mode";
+      }
+    }
+
+    toggle.addEventListener('change', function () {
+      setTheme(this.checked);
+    });
+
+    // Set initial theme to dark mode
+    setTheme(true);
+    toggle.checked = true;
+
+
+    // Initial setup
+    showQuestion(currentQuestion);
+  </script>
+</body>
+</html>
