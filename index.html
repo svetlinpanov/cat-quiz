@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Are You Secretly a Cat?</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -480,6 +481,7 @@
         resultText = "You're definitely a cat 🐱!";
         badgeClass = "gold";
         badgeLabel = "Gold Cat Badge 🥇";
+        confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
       } else if (score >= 2) {
         resultText = "You have cat-like tendencies 😺";
         badgeClass = "silver";
